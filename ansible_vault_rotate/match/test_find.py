@@ -17,7 +17,7 @@ class MatchFindTest(unittest.TestCase):
         result = results[0]
         self.assertIsNone(result['label'])
         self.assertEqual(result['indent'], '  ')
-    
+
     def test_find_single_eof(self):
         results = self.load_results("single_vaulted_eof")
         self.assertEqual(len(results), 1)
