@@ -6,7 +6,7 @@ from ansible.parsing.vault import VaultEditor
 from ansible.parsing.dataloader import DataLoader
 
 from ansible_vault_rotate.vault import load_with_vault
-from ansible_vault_rotate.vault.util import create_vault_secret
+from ansible_vault_rotate.vault.util import create_vault_secret, register_vault_secrets
 from .file import rekey_file
 from .util import create_vault_lib
 
@@ -70,11 +70,15 @@ class VaultFileTest(unittest.TestCase):
             self.assertLineCount(f, 17)
             os.chdir("/tmp") # work around for ansible path resolve issues
 
-            loader = DataLoader()
-            loader.set_vault_secrets(([
+            secrets = [
                 ("dev", create_vault_secret("test")),
                 ("prod", create_vault_secret("testprod123")),
-            ]))
+            ]
+            # Both vault ids have to reach the ambient context, not just the
+            # loader, or the deferred decryption on 2.19+ finds neither.
+            register_vault_secrets(secrets)
+            loader = DataLoader()
+            loader.set_vault_secrets(secrets)
             doc = loader.load_from_file(f.name)
             self.assertEqual(doc['regular_key'], "goes here")
             self.assertEqual(doc['my_key']['a'], 'test')
