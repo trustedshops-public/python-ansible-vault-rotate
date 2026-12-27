@@ -15,6 +15,8 @@ Advanced Python CLI to rotate the secret used for ansible vault inline secrets a
 
 - Reencrypt vault files
 - Reencrypt inline vaulted secrets
+- Verify that every rekeyed secret still decrypts to what it held before,
+  and refuse to write the file if one does not
 
 ## Installation
 
